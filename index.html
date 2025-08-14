@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Desafio da Água Limpa</title>
+  <style>
+    /* ————————————— Reset & Body ————————————— */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', Arial, sans-serif;
+      background: linear-gradient(160deg, #4fc3f7 0%, #0288d1 100%);
+      color: #fff;
+      text-align: center;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(180deg, #00c6ff 0%, #0072ff 100%);  
+      background-image: url(./fundo-de-textura-de-agua-doce-liquido-transparente.jpg);
+      background-size: cover;   
+      background-repeat: no-repeat;
+      background-position: center center;
+    }
+    h1 {
+      margin-bottom: 30px;
+      text-shadow: 1px 1px 2px #000;
+      font-size: 60px;
+    }
+    .screen { width: 100%; max-width: 400px; margin: 0 auto; }
+    .hidden { display: none; }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      font-size: 1em;
+      border: none;
+      border-radius: 6px;
+      margin-bottom: 15px;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      transition: background-color 0.2s;
+    }
+    #start-btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 1em;
+      background: #43a047;
+      color: #fff;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    }
+    #start-btn:hover { background: #388e3c; }
+
+    /* Quiz */
+    .question { margin: 20px 0; font-size: 1.2em; text-shadow: 1px 1px 2px #000; }
+    #buttons { display: flex; flex-direction: column; gap: 10px; }
+    .option {
+      padding: 10px 15px;
+      font-size: 0.9em;
+      box-shadow: 0 3px 5px rgba(0,0,0,0.2);
+      color: #fff;
+    }
+    .option:hover { transform: translateY(-2px); box-shadow: 0 5px 7px rgba(0,0,0,0.3); }
+    .red    { background-color: #e53935; }
+    .green  { background-color: #43a047; }
+    .blue   { background-color: #1e88e5; }
+    .yellow { background-color: #fdd835; color: #333; }
+    .purple { background-color: #8e24aa; }
+    .orange { background-color: #fb8c00; }
+
+    #result { min-height: 1.4em; margin: 15px 0; font-size: 1.1em; text-shadow: 1px 1px 2px #000; }
+    #reset {
+      padding: 10px 20px;
+      background: #d32f2f;
+      color: #fff;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    }
+    #reset:hover { background: #b71c1c; }
+
+    /* Ranking */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      background: rgba(255,255,255,0.1);
+    }
+    th, td {
+      padding: 8px 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    th { background: rgba(0,0,0,0.2); }
+
+    /* ————————————— Responsividade ————————————— */
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+      h1 {
+        font-size: 40px;
+        margin-bottom: 20px;
+      }
+      .screen {
+        max-width: 90%;
+      }
+      input[type="text"] {
+        padding: 8px;
+        font-size: 0.9em;
+      }
+      #start-btn, .option, #reset {
+        padding: 10px;
+        font-size: 0.9em;
+      }
+      .question {
+        font-size: 1em;
+        margin: 15px 0;
+      }
+      table {
+        font-size: 0.8em;
+      }
+      th, td {
+        padding: 6px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="start-screen" class="screen">
+    <h1>Desafio da Água Limpa</h1>
+    <input type="text" id="player-name" placeholder="Digite seu nome"/>
+    <button id="start-btn">Iniciar Quiz</button>
+  </div>
+
+  <div id="quiz-screen" class="screen hidden">
+    <h1>Desafio da Água Limpa</h1>
+    <div class="question" id="question"></div>
+    <div id="buttons"></div>
+    <div id="result"></div>
+    <button id="reset" class="hidden">Reiniciar Quiz</button>
+    <div id="ranking" class="hidden"></div>
+  </div>
+
+  <script>
+    const questions = [
+      { text: "1) Qual é a primeira etapa do tratamento da água?",
+        opts: ["Colocar cloro","Coagulação","Filtrar com areia"], ans: 1, color:["red","green","blue"] },
+      { text: "2) O que a Sabesp faz com a água suja dos rios?",
+        opts: ["Joga fora","Trata e limpa","Mistura com água do mar"], ans: 1, color:["yellow","purple","orange"] },
+      { text: "3) Qual produto é usado para matar micróbios na água?",
+        opts: ["Açúcar","Cloro","Sabão"], ans: 1, color:["blue","red","green"] },
+      { text: "4) Onde a água tratada é guardada antes de ir para as casas?",
+        opts: ["No mar","Em caixas d’água","Em tanques especiais"], ans: 1, color:["orange","purple","yellow"] },
+      { text: "5) O que acontece na etapa de filtração?",
+        opts: ["Água colorida","Passa por areia e pedras","Água congelada"], ans: 1, color:["green","red","blue"] },
+      { text: "6) Por que é importante tratar a água?",
+        opts: ["Para ficar mais cara","Para não faltar água","Para evitar doenças"], ans: 2, color:["purple","yellow","green"] },
+      { text: "7) Quem é responsável pelo tratamento da água em São Paulo?",
+        opts: ["Sabesp","Prefeitura","Bombeiros"], ans: 0, color:["orange","purple","red"] },
+      { text: "8) O que é feito na etapa de decantação?",
+        opts: ["Água é fervida","Resíduos pesados descem","Água é pintada"], ans: 1, color:["green","blue","yellow"] },
+      { text: "9) Qual atitude ajuda a economizar água?",
+        opts: ["Banhos longos","Torneira aberta","Reutilizar água da chuva"], ans: 2, color:["purple","red","orange"] },
+      { text: "10) O que NÃO pode ir no vaso sanitário?",
+        opts: ["Papel higiênico","Óleo de cozinha","Água limpa"], ans: 1, color:["purple","yellow","blue"] },
+      { text: "11) Qual etapa remove folhas e galhos?",
+        opts: ["Flotação","Gradeamento","Desinfecção"], ans: 1, color:["blue","green","red"] },
+      { text: "12) O que ajusta o pH da água?",
+        opts: ["Cloro","Calcário","Sabão"], ans: 1, color:["orange","green","blue"] },
+      { text: "13) Qual substância previne cáries na água?",
+        opts: ["Cloro","Flúor","Sabonete"], ans: 1, color:["purple","yellow","orange"] },
+      { text: "14) Fechar a torneira ao escovar os dentes serve para?",
+        opts: ["Evitar desperdício","Manter pia limpa","Deixar banheiro seco"], ans: 0, color:["blue","green","red"] },
+      { text: "15) Técnica para lavar louça economizando água?",
+        opts: ["Enxaguar na torneira","Reuso de água","Usar lava-louças"], ans: 1, color:["red","purple","yellow"] },
+      { text: "16) Água potável significa?",
+        opts: ["Água com sabor","Para consumo humano","Água colorida"], ans: 1, color:["orange","green","blue"] },
+      { text: "17) Qual NÃO é manancial?",
+        opts: ["Rio","Lençol freático","Óleo de cozinha"], ans: 2, color:["blue","green","red"] },
+      { text: "18) Como a Sabesp garante qualidade da água?",
+        opts: ["Vende em garrafas","Testes em laboratório","Mistura com suco"], ans: 1, color:["purple","yellow","orange"] },
+      { text: "19) Como ajudar a manter rios limpos?",
+        opts: ["Jogar lixo no rio","Não jogar lixo","Pintar o rio"], ans: 1, color:["red","green","blue"] },
+      { text: "20) Aprox. qual % de água potável na Terra?",
+        opts: ["3%","50%","90%"], ans: 0, color:["orange","purple","yellow"] }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let firstAttempt = true;
+    let playerName = '';
+    const qs = document.getElementById('quiz-screen');
+    const ss = document.getElementById('start-screen');
+    const qEl = document.getElementById('question');
+    const btnsEl = document.getElementById('buttons');
+    const resEl = document.getElementById('result');
+    const resetBt = document.getElementById('reset');
+    const rankEl = document.getElementById('ranking');
+
+    document.getElementById('start-btn').onclick = () => {
+      const nameIn = document.getElementById('player-name').value.trim();
+      if (!nameIn) return alert('Digite seu nome para começar!');
+      playerName = nameIn;
+      ss.classList.add('hidden');
+      qs.classList.remove('hidden');
+      loadQuestion();
+    };
+
+    function loadQuestion() {
+      firstAttempt = true;
+      const q = questions[current];
+      qEl.textContent = q.text;
+      btnsEl.innerHTML = '';
+      resEl.textContent = '';
+      resetBt.classList.add('hidden');
+      rankEl.classList.add('hidden');
+
+      q.opts.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.className = 'option ' + q.color[i];
+        b.textContent = opt;
+        b.onclick = () => checkAnswer(i === q.ans);
+        btnsEl.appendChild(b);
+      });
+    }
+
+    function checkAnswer(isCorrect) {
+      if (isCorrect) {
+        if (firstAttempt) score++;
+        resEl.textContent = '🎉 Acertou!';
+        Array.from(btnsEl.children).forEach(b => b.disabled = true);
+        setTimeout(() => {
+          current++;
+          if (current < questions.length) {
+            loadQuestion();
+          } else {
+            endQuiz();
+          }
+        }, 800);
+      } else {
+        resEl.textContent = '😅 Errado! Tente de novo sem pontuar.';
+        firstAttempt = false;
+      }
+    }
+
+    function endQuiz() {
+      qEl.textContent = `🏆 Parabéns, ${playerName}!`;
+      btnsEl.innerHTML = '';
+      resEl.textContent = `Sua pontuação final: ${score} de ${questions.length}`;
+      resetBt.classList.remove('hidden');
+      showRanking();
+    }
+
+    function resetGame() {
+      current = 0;
+      score = 0;
+      loadQuestion();
+    }
+
+    resetBt.onclick = resetGame;
+
+    function showRanking() {
+      // Recupera, adiciona e ordena
+      const data = JSON.parse(localStorage.getItem('aguaRank') || '[]');
+      data.push({ name: playerName, score });
+      data.sort((a,b) => b.score - a.score);
+      localStorage.setItem('aguaRank', JSON.stringify(data));
+
+      // Monta tabela
+      let html = '<h2>🏅 Ranking</h2>';
+      html += '<table><tr><th>Posição</th><th>Nome</th><th>Pontos</th></tr>';
+      data.slice(0, 5).forEach((u,i) => {
+        html += `<tr><td>${i+1}</td><td>${u.name}</td><td>${u.score}</td></tr>`;
+      });
+      html += '</table>';
+      rankEl.innerHTML = html;
+      rankEl.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
